@@ -37,7 +37,8 @@ sync (MSC4186) and password login.
   =matrix:roomid/…= links, which Element X opens.
 - =AvatarProvider= serves avatars as SVG, never as bitmaps. Kvaesitso crashes on a
   bitmap thumbnail from any plugin, up to at least 1.42.1: =PluginFile= and
-  =PluginContact= lack the =.allowHardware(false)= that =Website= has.
+  =PluginContact= lack the =.allowHardware(false)= that =Website= has
+  ([[https://github.com/MM2-0/Kvaesitso/issues/2122][Kvaesitso #2122]]).
 
 * Build
 

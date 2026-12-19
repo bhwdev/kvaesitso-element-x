@@ -3,6 +3,7 @@ package name.bhw.kvaesitso.rooms
 import java.util.Base64
 
 /*
+ * https://github.com/MM2-0/Kvaesitso/issues/2122
  * Avatars are SVG because Kvaesitso (1.42.1) crashes on any other plugin thumbnail: it lets Coil
  * decode them to hardware bitmaps, then draws those on a software canvas. An SVG is itself drawn
  * on a software canvas. Should it ever fail to load, the launcher shows its placeholder icon.
