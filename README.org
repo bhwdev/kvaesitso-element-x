@@ -54,3 +54,9 @@ The APK is =app/build/outputs/apk/release/app-release.apk=, signed with
 =MATRIX_TEST_SERVER=, =MATRIX_TEST_USER= and =MATRIX_TEST_PASSWORD= are set. They
 expect the rooms that =seed-test-server.py= creates on an empty server, such as a
 local [[https://github.com/matrix-construct/tuwunel][tuwunel]].
+
+* License
+
+Copyright 2026 Ben H. W.
+
+Licensed under the [[file:LICENSE][Apache License 2.0]].
