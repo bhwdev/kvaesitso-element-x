@@ -16,7 +16,7 @@ help. The plugin signs in to the homeserver as its own session instead.
 Needs Android 12, Element X, and a homeserver that supports simplified sliding
 sync (MSC4186) and password login.
 
-1. Install the APK (see [[*Build][Build]]), open "Element X rooms" and sign in with the
+1. Install the APK from the [[https://github.com/bhwdev/kvaesitso-element-x/releases/latest][latest release]], open "Element X rooms" and sign in with the
    account used in Element X. This adds a session named "Kvaesitso room search",
    which only reads the room list.
 2. In Kvaesitso, open Settings → Plugins → Element X rooms, enable the plugin and
@@ -47,13 +47,22 @@ sync (MSC4186) and password login.
 On Guix System, use =./build.sh= in place of =./gradlew=: it supplies the JDK and the
 libraries that the Android tools expect.
 
-The APK is =app/build/outputs/apk/release/app-release.apk=, signed with
-=~/.android/debug.keystore=. Another key cannot update it in place.
+The APK is =app/build/outputs/apk/release/app-release.apk=, signed with the local
+Android debug key. It and a released APK cannot update each other: uninstall one
+before installing the other.
 
 =testDebugUnitTest= skips the tests that need a homeserver unless
 =MATRIX_TEST_SERVER=, =MATRIX_TEST_USER= and =MATRIX_TEST_PASSWORD= are set. They
 expect the rooms that =seed-test-server.py= creates on an empty server, such as a
 local [[https://github.com/matrix-construct/tuwunel][tuwunel]].
+
+* Release
+
+Raise =versionCode= and =versionName= in =app/build.gradle.kts=, then push the tag
+=vX.Y=. GitHub Actions builds the APK and publishes it. Releases are signed with
+the certificate of this SHA-256 digest:
+
+: 31f0499fcfe4abff7581e1af91b226812c1995aee73b76586eb8265baf3ea258
 
 * License
 

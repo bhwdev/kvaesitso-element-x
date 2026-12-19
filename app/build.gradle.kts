@@ -14,10 +14,21 @@ android {
         versionName = "1.1"
     }
 
+    signingConfigs {
+        // Given by .github/workflows/release.yml. Other builds get the local debug key.
+        System.getenv("RELEASE_KEYSTORE")?.let { keystore ->
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = "release"
+                keyPassword = storePassword
+            }
+        }
+    }
+
     buildTypes {
-        // Personal sideload: signed with the local debug key, but not debuggable,
-        // so adb cannot read the access token out of the app's data.
-        release { signingConfig = signingConfigs.getByName("debug") }
+        // Not debuggable, so adb cannot read the access token out of the app's data.
+        release { signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug") }
     }
 
     testOptions { unitTests.isIncludeAndroidResources = true }

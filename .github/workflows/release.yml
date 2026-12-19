@@ -1,0 +1,63 @@
+name: Release
+
+# Pushing a tag vX.Y tests and builds that version and publishes its APK.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # to create the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: The tag is the app's version
+        run: |
+          version=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)
+          echo "versionName: $version; tag: $GITHUB_REF_NAME"
+          test "$GITHUB_REF_NAME" = "v$version"
+
+      # Without a homeserver, MatrixApiTest and ProviderTest skip themselves.
+      - name: Test
+        run: ./gradlew --console=plain testDebugUnitTest
+
+      - name: Build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEYSTORE: ${{ runner.temp }}/release.p12
+        run: |
+          trap 'rm -f "$RELEASE_KEYSTORE"' EXIT
+          printf %s "$KEYSTORE_BASE64" | base64 -d > "$RELEASE_KEYSTORE"
+          ./gradlew --console=plain assembleRelease
+
+      # Android refuses an update signed with another key, so a mistake here would reach users.
+      - name: The signing key is the one in the README
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          digest=$("$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk |
+            sed -n 's/.*certificate SHA-256 digest: //p')
+          echo "$digest"
+          test -n "$digest" && grep -qF "$digest" README.org
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="kvaesitso-element-x-${GITHUB_REF_NAME#v}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          sha256sum "$apk"
+          gh release create "$GITHUB_REF_NAME" "$apk" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
