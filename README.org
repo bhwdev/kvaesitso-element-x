@@ -1,0 +1,55 @@
+#+title: Element X rooms, a Kvaesitso plugin
+
+Finds every joined Matrix room by name in the [[https://kvaesitso.mm20.de][Kvaesitso]] launcher and opens it in
+Element X.
+
+* Why a plugin
+
+Kvaesitso already searches app shortcuts, but Element X publishes a room's
+shortcut only when a message is sent there (=DefaultNotificationConversationService=),
+Android keeps only the latest few, and none are made while Element X has a PIN.
+Element X offers other apps no room list, so changing the launcher alone cannot
+help. The plugin signs in to the homeserver as its own session instead.
+
+* Use
+
+Needs Android 12, Element X, and a homeserver that supports simplified sliding
+sync (MSC4186) and password login.
+
+1. Install the APK (see [[*Build][Build]]), open "Element X rooms" and sign in with the
+   account used in Element X. This adds a session named "Kvaesitso room search",
+   which only reads the room list.
+2. In Kvaesitso, open Settings → Plugins → Element X rooms, enable the plugin and
+   turn on one of its two result types:
+   - Files :: one tap opens the room.
+   - Contacts :: listed higher, but a tap opens a card first.
+
+* How it works
+
+- =MatrixApi= lists the joined rooms through sliding sync, with the names the
+  server works out.
+- =RoomStore= keeps that list in the app's private storage, with the access token.
+- =RoomMatcher= searches it locally. Queries never leave the phone.
+- =RefreshService= fetches the list again when a search finds it over 15 minutes
+  old. Nothing runs otherwise. That search still uses the old list, so a newly
+  joined room shows up one search late.
+- =RoomFileProvider= and =RoomContactProvider= offer the rooms to the launcher as
+  =matrix:roomid/…= links, which Element X opens.
+- =AvatarProvider= serves avatars as SVG, never as bitmaps. Kvaesitso crashes on a
+  bitmap thumbnail from any plugin, up to at least 1.42.1: =PluginFile= and
+  =PluginContact= lack the =.allowHardware(false)= that =Website= has.
+
+* Build
+
+: ./gradlew assembleRelease
+
+On Guix System, use =./build.sh= in place of =./gradlew=: it supplies the JDK and the
+libraries that the Android tools expect.
+
+The APK is =app/build/outputs/apk/release/app-release.apk=, signed with
+=~/.android/debug.keystore=. Another key cannot update it in place.
+
+=testDebugUnitTest= skips the tests that need a homeserver unless
+=MATRIX_TEST_SERVER=, =MATRIX_TEST_USER= and =MATRIX_TEST_PASSWORD= are set. They
+expect the rooms that =seed-test-server.py= creates on an empty server, such as a
+local [[https://github.com/matrix-construct/tuwunel][tuwunel]].

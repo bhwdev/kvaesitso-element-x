@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Element X rooms</string>
+    <string name="description">Finds Matrix rooms by name and opens them in Element X.</string>
+    <string name="files_label">Element X rooms</string>
+    <string name="files_description">Rooms as file results: one tap opens the room.</string>
+    <string name="contacts_label">Element X rooms</string>
+    <string name="contacts_description">Rooms as contact results: listed higher, but a tap opens a card first.</string>
+</resources>

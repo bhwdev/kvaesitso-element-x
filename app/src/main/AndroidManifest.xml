@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/no_backup"
+        android:icon="@drawable/ic_rooms"
+        android:label="@string/app_name"
+        android:theme="@android:style/Theme.DeviceDefault.DayNight">
+
+        <meta-data
+            android:name="de.mm20.launcher2.plugin.description"
+            android:value="@string/description" />
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="de.mm20.launcher2.action.PLUGIN_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- The SDK refuses queries from any app not granted access in its own prompt. -->
+        <provider
+            android:name=".RoomFileProvider"
+            android:authorities="name.bhw.kvaesitso.rooms.files"
+            android:exported="true"
+            android:label="@string/files_label">
+            <intent-filter>
+                <action android:name="de.mm20.launcher2.action.PLUGIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="de.mm20.launcher2.plugin.description"
+                android:value="@string/files_description" />
+        </provider>
+
+        <provider
+            android:name=".RoomContactProvider"
+            android:authorities="name.bhw.kvaesitso.rooms.contacts"
+            android:exported="true"
+            android:label="@string/contacts_label">
+            <intent-filter>
+                <action android:name="de.mm20.launcher2.action.PLUGIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="de.mm20.launcher2.plugin.description"
+                android:value="@string/contacts_description" />
+        </provider>
+
+        <!-- Read by the launcher through per-URI grants only. -->
+        <provider
+            android:name=".AvatarProvider"
+            android:authorities="name.bhw.kvaesitso.rooms.avatars"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <service
+            android:name=".RefreshService"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+    </application>
+</manifest>
